@@ -1,6 +1,9 @@
 import Task from '../models/Task.js';
 
 const allowed = ['title', 'description', 'status', 'priority', 'dueDate'];
+const MAX_SEARCH_LENGTH = 100;
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 function cleanPayload(body) {
   return Object.fromEntries(allowed.filter((key) => key in body).map((key) => [key, body[key]]));
 }
@@ -10,10 +13,19 @@ export async function getTasks(req, res, next) {
     const filter = {};
     if (req.query.status && ['Todo', 'In Progress', 'Completed'].includes(req.query.status)) filter.status = req.query.status;
     if (req.query.priority && ['Low', 'Medium', 'High'].includes(req.query.priority)) filter.priority = req.query.priority;
-    if (req.query.search) filter.$or = [
-      { title: { $regex: req.query.search.trim(), $options: 'i' } },
-      { description: { $regex: req.query.search.trim(), $options: 'i' } }
-    ];
+    if (req.query.search !== undefined) {
+      if (typeof req.query.search !== 'string') {
+        return res.status(400).json({ message: 'Search must be a string' });
+      }
+      const search = req.query.search.trim();
+      if (search.length > MAX_SEARCH_LENGTH) {
+        return res.status(400).json({ message: `Search cannot exceed ${MAX_SEARCH_LENGTH} characters` });
+      }
+      if (search) filter.$or = [
+        { title: { $regex: escapeRegex(search), $options: 'i' } },
+        { description: { $regex: escapeRegex(search), $options: 'i' } }
+      ];
+    }
     const tasks = await Task.find(filter).sort({ createdAt: -1 });
     res.json(tasks);
   } catch (error) { next(error); }
