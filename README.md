@@ -108,3 +108,23 @@ For each activity, record: date, prompt used, Code0 suggestion, your independent
 - [ ] Take real application screenshots
 - [ ] Complete Code0 activity log based on actual use
 - [ ] Create public GitHub repository and push project
+
+## Screenshots and Demo
+
+### TaskFlow Dashboard
+![TaskFlow Dashboard](screenshots/dashboard.png)
+
+### Create and Edit Tasks
+![Task Creation Form](screenshots/task-form.png)
+
+### Task Filtering
+![Task Filtering](screenshots/task-filters.png)
+
+## Live Demo
+
+**Frontend:** Deployment link coming soon
+
+**Backend API:** Deployment link coming soon
+
+**GitHub Repository:**  
+https://github.com/chetanpatil90191/TaskFlow-MERN
